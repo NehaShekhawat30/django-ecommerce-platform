@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container">
+
+    <h2 class="mb-4">
+        My Orders
+    </h2>
+
+    {% for order in orders %}
+
+    <div class="card mb-3">
+
+        <div class="card-body">
+
+            <div class="d-flex justify-content-between align-items-start">
+
+                <div>
+                    <h5>{{ order.product.name }}</h5>
+                    <p class="mb-1">Quantity: {{ order.quantity }} &times; ₹{{ order.price }}</p>
+                    <p class="mb-1">Address: {{ order.address }}</p>
+                    <p class="mb-1">Phone: {{ order.phone }}</p>
+                    <p class="mb-0 text-muted small">Placed on {{ order.date }}</p>
+                </div>
+
+                <div class="text-end">
+                    <h5 class="text-success">₹{{ order.total }}</h5>
+                    {% if order.status %}
+                        <span class="badge bg-success">Delivered</span>
+                    {% else %}
+                        <span class="badge bg-warning text-dark">Pending</span>
+                    {% endif %}
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% empty %}
+
+    <p class="text-muted">You haven't placed any orders yet.</p>
+    <a href="{% url 'homepage' %}" class="btn btn-primary">Start Shopping</a>
+
+    {% endfor %}
+
+    {% if orders %}
+    <hr>
+    <h4 class="text-end">Total Spent: ₹{{ grand_total }}</h4>
+    {% endif %}
+
+</div>
+
+{% endblock %}

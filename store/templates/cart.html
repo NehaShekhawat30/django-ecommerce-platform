@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container">
+
+    <h2 class="mb-4">
+        My Cart
+    </h2>
+
+    {% for item in cart_items %}
+
+    <div class="card mb-3">
+
+        <div class="card-body">
+
+            <h4>
+                {{ item.product.name }}
+            </h4>
+
+            <p>
+                {{ item.product.description }}
+            </p>
+
+            <form action="/" method="POST">
+
+                {% csrf_token %}
+
+                <input hidden
+                        type="text"
+                        name="product"
+                        value="{{ item.product.id }}">
+
+                <input hidden
+                        type="text"
+                        name="remove"
+                        value="True">
+
+                <input type="submit"
+                        value="-"
+                        class="btn btn-danger btn-sm">
+
+            </form>
+
+            <span class="mx-3">
+                {{ item.quantity }}
+            </span>
+
+            <form action="/" method="POST">
+
+                {% csrf_token %}
+
+                <input hidden
+                        type="text"
+                        name="product"
+                        value="{{ item.product.id }}">
+
+                <input  type="submit"
+                        value="+"
+                        class="btn btn-success btn-sm">
+
+            </form>
+
+            <h5>
+                ₹{{ item.product.price }}
+            </h5>
+
+            <p>
+                Total: ₹{{ item.total }}
+            </p>
+
+        </div>
+
+    </div>
+
+    {% empty %}
+
+    <h4>Your cart is empty.</h4>
+
+    {% endfor %}
+    <hr>
+
+    <h3>
+        Grand Total: ₹{{ grand_total }}
+    </h3>
+
+    <a href="/check-out"
+        class="btn btn-success mt-3">
+            Proceed To Checkout
+    </a>
+
+</div>
+
+{% endblock %}
