@@ -26,11 +26,7 @@ if RENDER_EXTERNAL_HOSTNAME:
     ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
     CSRF_TRUSTED_ORIGINS = [f'https://{RENDER_EXTERNAL_HOSTNAME}']
 
-# Railway provides RAILWAY_PUBLIC_DOMAIN for the deployed service.
-RAILWAY_PUBLIC_DOMAIN = env('RAILWAY_PUBLIC_DOMAIN', default=None)
-if RAILWAY_PUBLIC_DOMAIN:
-    ALLOWED_HOSTS.append(RAILWAY_PUBLIC_DOMAIN)
-    CSRF_TRUSTED_ORIGINS = [f'https://{RAILWAY_PUBLIC_DOMAIN}']
+
 
 
 # Application definition
@@ -80,11 +76,15 @@ WSGI_APPLICATION = 'ecommerce.wsgi.application'
 
 
 # Database
-# Uses DATABASE_URL env var in production (Render Postgres), falls back to
-# local sqlite3 for development.
+# Uses SQLite for simplicity. The Render free tier has an ephemeral
+# filesystem, so the DB is re-created on each deploy and seeded with
+# demo data via build.sh.
 
 DATABASES = {
-    'default': env.db('DATABASE_URL', default=f'sqlite:///{BASE_DIR / "db.sqlite3"}')
+    'default': {
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR / 'db.sqlite3',
+    }
 }
 
 
