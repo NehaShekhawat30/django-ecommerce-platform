@@ -1,5 +1,5 @@
 import hashlib
-import random
+import os
 
 from django.contrib.auth.models import User
 from django.core.files.base import ContentFile
@@ -13,18 +13,15 @@ from .placeholder_image import generate_placeholder
 
 
 def _stable_stock(name):
-    """
-    Deterministic-but-varied stock count per product, so re-running the
-    seed command produces the same numbers instead of random ones each time.
-    """
+    """Return a deterministic stock count between 5 and 99."""
     digest = hashlib.md5(name.encode()).hexdigest()
-    return 5 + (int(digest[:4], 16) % 95)  # range: 5-99
+    return 5 + (int(digest[:4], 16) % 95)
 
 
 class Command(BaseCommand):
     help = (
-        'Seeds the database with a large demo catalog (300+ products across '
-        '16 categories), generated placeholder images, and an admin superuser.'
+        'Seeds the demo catalog (300+ products across 16 categories) '
+        'and optionally creates an admin superuser.'
     )
 
     def add_arguments(self, parser):
@@ -96,16 +93,25 @@ class Command(BaseCommand):
             f'Created {created_count} products ({skipped_count} already existed and were skipped).'
         ))
 
-        if not User.objects.filter(is_superuser=True).exists():
-            User.objects.create_superuser(
-                username='admin',
-                email='admin@example.com',
-                password='AdminPass123!',
-            )
-            self.stdout.write(self.style.SUCCESS(
-                'Created superuser - username: admin / password: AdminPass123!'
-            ))
-        else:
+        if User.objects.filter(is_superuser=True).exists():
             self.stdout.write('Superuser already exists, skipping.')
+        else:
+            password = os.environ.get('DJANGO_SUPERUSER_PASSWORD')
+            if password:
+                username = os.environ.get('DJANGO_SUPERUSER_USERNAME', 'admin')
+                email = os.environ.get('DJANGO_SUPERUSER_EMAIL', 'admin@example.com')
+                User.objects.create_superuser(
+                    username=username,
+                    email=email,
+                    password=password,
+                )
+                self.stdout.write(self.style.SUCCESS(
+                    f'Created superuser using username: {username}.'
+                ))
+            else:
+                self.stdout.write(self.style.WARNING(
+                    'No superuser created. Set DJANGO_SUPERUSER_PASSWORD or run '
+                    'python manage.py createsuperuser.'
+                ))
 
         self.stdout.write(self.style.SUCCESS('Demo data seeded successfully.'))
